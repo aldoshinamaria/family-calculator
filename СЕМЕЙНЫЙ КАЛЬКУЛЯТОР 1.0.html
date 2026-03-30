@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Калькулятор семейного бюджета</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --success: #16a34a;
+      --success-hover: #15803d;
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --success-border: #a7f3d0;
+      --paid-bg: #f0fdf4;
+      --paid-border: #86efac;
+      --paid-text: #166534;
+      --critical-bg: #fef2f2;
+      --critical-text: #991b1b;
+      --critical-border: #fecaca;
+      --neutral-bg: #f3f4f6;
+      --neutral-text: #374151;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 14px 40px;
+    }
+
+    .app-header {
+      margin-bottom: 18px;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 38px);
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .app-subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .section-subtitle {
+      margin: 0 0 10px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .fields-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .field input[type="text"],
+    .field input[type="tel"] {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 16px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    .field input:focus {
+      border-color: rgba(37, 99, 235, 0.65);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    .readonly-box {
+      min-height: 48px;
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      background: #fafafa;
+    }
+
+    .hint-box {
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .dynamic-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .dynamic-item {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      background: #fafcff;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s, opacity 0.2s;
+    }
+
+    .dynamic-item.critical {
+      background: var(--critical-bg);
+      border-color: var(--critical-border);
+      box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.06);
+    }
+
+    .dynamic-item.paid {
+      background: var(--paid-bg);
+      border-color: var(--paid-border);
+    }
+
+    .dynamic-item.paid .field input {
+      background: #f7fff9;
+      color: #4b5563;
+    }
+
+    .dynamic-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .block-gap {
+      margin-top: 18px;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      min-height: 46px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.05s ease, background 0.2s ease, opacity 0.2s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: #eef2ff;
+      color: #1e3a8a;
+    }
+
+    .btn-secondary:hover {
+      background: #e0e7ff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      width: 100%;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-hover);
+    }
+
+    .btn-paid {
+      background: var(--success);
+      color: #fff;
+      width: 100%;
+    }
+
+    .btn-paid:hover {
+      background: var(--success-hover);
+    }
+
+    .btn-paid.is-paid {
+      background: #dcfce7;
+      color: var(--paid-text);
+      border: 1px solid #86efac;
+    }
+
+    .summary-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #fbfbfc;
+    }
+
+    .summary-item strong {
+      font-size: 16px;
+    }
+
+    .summary-item span:last-child {
+      font-size: 17px;
+      font-weight: 800;
+      text-align: right;
+    }
+
+    .summary-item.highlight {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .status-box {
+      margin-top: 14px;
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid transparent;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .status-success {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border-color: var(--success-border);
+    }
+
+    .status-warning {
+      background: var(--critical-bg);
+      color: var(--critical-text);
+      border-color: var(--critical-border);
+    }
+
+    .footer-actions {
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .payment-status {
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .payment-status.normal {
+      background: var(--neutral-bg);
+      color: var(--neutral-text);
+    }
+
+    .payment-status.critical {
+      background: var(--critical-bg);
+      color: var(--critical-text);
+    }
+
+    .payment-status.paid {
+      background: #dcfce7;
+      color: var(--paid-text);
+    }
+
+    @media (min-width: 720px) {
+      .fields-grid.two-cols {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .dynamic-grid.required-grid {
+        grid-template-columns: 1.5fr 1fr 160px 150px 140px;
+      }
+
+      .dynamic-grid.additional-grid {
+        grid-template-columns: 1.4fr 1fr 140px;
+      }
+
+      .btn-danger,
+      .btn-paid {
+        width: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <h1 class="app-title">Калькулятор семейного бюджета</h1>
+      <p class="app-subtitle">Расчёт доходов, обязательных и дополнительных расходов</p>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <h2 class="card-title">Доходы</h2>
+        <div class="fields-grid two-cols">
+          <div class="field">
+            <label for="incomeWife">Доход жены</label>
+            <input id="incomeWife" type="text" inputmode="decimal" placeholder="Введите сумму" />
+          </div>
+          <div class="field">
+            <label for="incomeHusband">Доход мужа</label>
+            <input id="incomeHusband" type="text" inputmode="decimal" placeholder="Введите сумму" />
+          </div>
+          <div class="field">
+            <label for="incomeAdditional">Дополнительный доход</label>
+            <input id="incomeAdditional" type="text" inputmode="decimal" placeholder="Введите сумму" />
+          </div>
+          <div class="field">
+            <label>Общий доход</label>
+            <div class="readonly-box" id="totalIncome">0 ₽</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Обязательные расходы</h2>
+
+        <div class="hint-box">
+          Ипотека добавлена по умолчанию: <strong>20 650 ₽</strong>, оплачивать <strong>до 15 числа</strong> каждого месяца.
+          Кнопка <strong>«Оплачено»</strong> отмечает платёж как выполненный до следующего месяца.
+        </div>
+
+        <h3 class="section-subtitle">Ипотека</h3>
+        <div id="mortgageList" class="dynamic-list"></div>
+
+        <div class="block-gap">
+          <h3 class="section-subtitle">Коммунальные услуги</h3>
+          <div id="utilitiesList" class="dynamic-list"></div>
+          <div class="btn-row">
+            <button id="addUtilityBtn" class="btn-primary" type="button">Добавить коммунальный платёж</button>
+          </div>
+        </div>
+
+        <div class="block-gap">
+          <h3 class="section-subtitle">Кредиты</h3>
+          <div id="creditsList" class="dynamic-list"></div>
+          <div class="btn-row">
+            <button id="addCreditBtn" class="btn-primary" type="button">Добавить кредит</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Дополнительные расходы</h2>
+        <div id="additionalExpensesList" class="dynamic-list"></div>
+        <div class="btn-row">
+          <button id="addCategoryBtn" class="btn-primary" type="button">Добавить категорию</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Итоги</h2>
+        <div class="summary-list">
+          <div class="summary-item">
+            <strong>Общий доход</strong>
+            <span id="summaryIncome">0 ₽</span>
+          </div>
+          <div class="summary-item">
+            <strong>Обязательные расходы</strong>
+            <span id="summaryRequiredExpenses">0 ₽</span>
+          </div>
+          <div class="summary-item">
+            <strong>Дополнительные расходы</strong>
+            <span id="summaryAdditionalExpenses">0 ₽</span>
+          </div>
+          <div class="summary-item">
+            <strong>Общие расходы</strong>
+            <span id="summaryTotalExpenses">0 ₽</span>
+          </div>
+          <div class="summary-item highlight">
+            <strong>Остаток</strong>
+            <span id="summaryBalance">0 ₽</span>
+          </div>
+        </div>
+
+        <div id="budgetStatus" class="status-box status-success">Бюджет в норме</div>
+
+        <div class="footer-actions">
+          <button id="resetBtn" class="btn-secondary" type="button">Сбросить всё</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'familyBudgetData';
+
+    function createId(seed = '') {
+      return 'item_' + Date.now() + '_' + Math.random().toString(16).slice(2) + '_' + seed;
+    }
+
+    const defaultData = {
+      incomes: {
+        wife: 0,
+        husband: 0,
+        additional: 0
+      },
+      requiredExpenses: {
+        mortgage: [
+          { id: createId('mortgage'), name: 'Ипотека', amount: 20650, dueDay: 15, paidForMonth: '' }
+        ],
+        utilities: [],
+        credits: []
+      },
+      additionalExpenses: []
+    };
+
+    let state = null;
+
+    function formatCurrency(value) {
+      const safeValue = Number.isFinite(value) && value >= 0 ? value : 0;
+      return new Intl.NumberFormat('ru-RU').format(Math.round(safeValue)) + ' ₽';
+    }
+
+    function normalizeMoneyInput(value) {
+      if (value === null || value === undefined) return '';
+      return String(value)
+        .replace(/\s+/g, '')
+        .replace(',', '.')
+        .replace(/[^\d.]/g, '')
+        .replace(/(\..*)\./g, '$1');
+    }
+
+    function sanitizeNumber(value) {
+      const normalized = normalizeMoneyInput(value);
+      if (!normalized) return 0;
+      const num = parseFloat(normalized);
+      if (!Number.isFinite(num) || num < 0) return 0;
+      return num;
+    }
+
+    function sanitizeText(value) {
+      return typeof value === 'string' ? value.trim() : '';
+    }
+
+    function sanitizeDay(value, fallback = 1) {
+      const digits = String(value ?? '').replace(/[^\d]/g, '');
+      if (!digits) return fallback;
+      const num = parseInt(digits, 10);
+      if (!Number.isInteger(num) || num < 1 || num > 31) return fallback;
+      return num;
+    }
+
+    function sanitizePaidForMonth(value) {
+      const text = typeof value === 'string' ? value.trim() : '';
+      return /^\d{4}-\d{2}$/.test(text) ? text : '';
+    }
+
+    function cloneData(data) {
+      return JSON.parse(JSON.stringify(data));
+    }
+
+    function normalizeGroup(value, fallbackItems = []) {
+      if (!Array.isArray(value)) return cloneData(fallbackItems);
+      return value.map((item, index) => ({
+        id: item?.id || createId(index),
+        name: sanitizeText(item?.name),
+        amount: sanitizeNumber(item?.amount),
+        dueDay: sanitizeDay(item?.dueDay, 1),
+        paidForMonth: sanitizePaidForMonth(item?.paidForMonth)
+      }));
+    }
+
+    function normalizeAdditionalExpenses(value) {
+      if (!Array.isArray(value)) return [];
+      return value.map((item, index) => ({
+        id: item?.id || createId(index),
+        name: sanitizeText(item?.name),
+        amount: sanitizeNumber(item?.amount)
+      }));
+    }
+
+    function getData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneData(defaultData);
+
+        const parsed = JSON.parse(raw);
+
+        return {
+          incomes: {
+            wife: sanitizeNumber(parsed?.incomes?.wife),
+            husband: sanitizeNumber(parsed?.incomes?.husband),
+            additional: sanitizeNumber(parsed?.incomes?.additional)
+          },
+          requiredExpenses: {
+            mortgage: normalizeGroup(parsed?.requiredExpenses?.mortgage, defaultData.requiredExpenses.mortgage),
+            utilities: normalizeGroup(parsed?.requiredExpenses?.utilities, []),
+            credits: normalizeGroup(parsed?.requiredExpenses?.credits, [])
+          },
+          additionalExpenses: normalizeAdditionalExpenses(parsed?.additionalExpenses)
+        };
+      } catch (error) {
+        return cloneData(defaultData);
+      }
+    }
+
+    function saveData(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function getCurrentMonthKey() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      return `${year}-${month}`;
+    }
+
+    function isPaidThisMonth(item) {
+      return sanitizePaidForMonth(item?.paidForMonth) === getCurrentMonthKey();
+    }
+
+    function getDaysUntilDueDay(dueDay) {
+      const day = sanitizeDay(dueDay, 1);
+      const today = new Date();
+      const year = today.getFullYear();
+      const month = today.getMonth();
+      const currentDay = today.getDate();
+
+      const currentMonthLastDay = new Date(year, month + 1, 0).getDate();
+      const currentMonthDueDay = Math.min(day, currentMonthLastDay);
+
+      let targetDate;
+      if (currentDay <= currentMonthDueDay) {
+        targetDate = new Date(year, month, currentMonthDueDay);
+      } else {
+        const nextMonthLastDay = new Date(year, month + 2, 0).getDate();
+        const nextMonthDueDay = Math.min(day, nextMonthLastDay);
+        targetDate = new Date(year, month + 1, nextMonthDueDay);
+      }
+
+      const todayStart = new Date(year, month, currentDay);
+      const diffMs = targetDate.getTime() - todayStart.getTime();
+      return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+    }
+
+    function getPaymentStatus(item) {
+      if (isPaidThisMonth(item)) {
+        return {
+          type: 'paid',
+          text: 'Платёж отмечен как оплаченный за текущий месяц'
+        };
+      }
+
+      const day = sanitizeDay(item.dueDay, 1);
+      const days = getDaysUntilDueDay(day);
+
+      if (days === 0) {
+        return {
+          type: 'critical',
+          text: 'Оплатить сегодня · до ' + day + ' числа'
+        };
+      }
+
+      if (days <= 3) {
+        return {
+          type: 'critical',
+          text: 'До оплаты осталось ' + days + ' дн. · до ' + day + ' числа'
+        };
+      }
+
+      return {
+        type: 'normal',
+        text: 'До оплаты осталось ' + days + ' дн. · до ' + day + ' числа'
+      };
+    }
+
+    function createRequiredItemMarkup(item, type) {
+      const status = getPaymentStatus(item);
+      const canDelete = type !== 'mortgage';
+      const paidThisMonth = isPaidThisMonth(item);
+
+      return `
+        <div class="dynamic-item ${status.type === 'critical' ? 'critical' : ''} ${paidThisMonth ? 'paid' : ''}" data-id="${item.id}" data-type="${type}">
+          <div class="dynamic-grid required-grid">
+            <div class="field">
+              <label>${type === 'credits' ? 'Название кредита' : 'Название платежа'}</label>
+              <input
+                type="text"
+                class="required-name"
+                placeholder="${type === 'credits' ? 'Например: Автокредит' : 'Например: Газ'}"
+                value="${escapeHtml(item.name)}"
+              />
+            </div>
+            <div class="field">
+              <label>Сумма</label>
+              <input
+                type="text"
+                class="required-amount"
+                inputmode="decimal"
+                placeholder="Введите сумму"
+                value="${formatInputMoney(item.amount)}"
+              />
+            </div>
+            <div class="field">
+              <label>Оплатить до числа</label>
+              <input
+                type="tel"
+                class="required-day"
+                inputmode="numeric"
+                placeholder="1–31"
+                value="${item.dueDay}"
+              />
+            </div>
+            <button type="button" class="btn-paid ${paidThisMonth ? 'is-paid' : ''} toggle-paid-btn">
+              ${paidThisMonth ? 'Оплачено ✓' : 'Отметить оплачено'}
+            </button>
+            ${canDelete ? '<button type="button" class="btn-danger remove-required-btn">Удалить</button>' : '<div></div>'}
+          </div>
+          <div class="payment-status ${status.type}">${status.text}</div>
+        </div>
+      `;
+    }
+
+    function createAdditionalItemMarkup(item) {
+      return `
+        <div class="dynamic-item" data-id="${item.id}">
+          <div class="dynamic-grid additional-grid">
+            <div class="field">
+              <label>Название категории</label>
+              <input
+                type="text"
+                class="additional-name"
+                placeholder="Например: Отдых"
+                value="${escapeHtml(item.name)}"
+              />
+            </div>
+            <div class="field">
+              <label>Сумма</label>
+              <input
+                type="text"
+                class="additional-amount"
+                inputmode="decimal"
+                placeholder="Введите сумму"
+                value="${formatInputMoney(item.amount)}"
+              />
+            </div>
+            <button type="button" class="btn-danger remove-additional-btn">Удалить</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRequiredExpenses() {
+      renderRequiredGroup('mortgageList', state.requiredExpenses.mortgage, 'mortgage', 'Ипотека пока не добавлена.');
+      renderRequiredGroup('utilitiesList', state.requiredExpenses.utilities, 'utilities', 'Коммунальные платежи пока не добавлены.');
+      renderRequiredGroup('creditsList', state.requiredExpenses.credits, 'credits', 'Кредиты пока не добавлены.');
+    }
+
+    function renderRequiredGroup(containerId, items, type, emptyText) {
+      const container = document.getElementById(containerId);
+
+      if (!items.length) {
+        container.innerHTML = `<div class="muted">${emptyText}</div>`;
+        return;
+      }
+
+      container.innerHTML = items.map((item) => createRequiredItemMarkup(item, type)).join('');
+      bindRequiredGroupEvents(container, type);
+    }
+
+    function renderAdditionalExpenses() {
+      const container = document.getElementById('additionalExpensesList');
+
+      if (!state.additionalExpenses.length) {
+        container.innerHTML = '<div class="muted">Дополнительные категории пока не добавлены.</div>';
+        return;
+      }
+
+      container.innerHTML = state.additionalExpenses.map(createAdditionalItemMarkup).join('');
+      bindAdditionalEvents(container);
+    }
+
+    function calculateBudget() {
+      const totalIncome =
+        sanitizeNumber(state.incomes.wife) +
+        sanitizeNumber(state.incomes.husband) +
+        sanitizeNumber(state.incomes.additional);
+
+      const allRequired = [
+        ...state.requiredExpenses.mortgage,
+        ...state.requiredExpenses.utilities,
+        ...state.requiredExpenses.credits
+      ];
+
+      const totalRequiredExpenses = allRequired.reduce((sum, item) => sum + sanitizeNumber(item.amount), 0);
+      const totalAdditionalExpenses = state.additionalExpenses.reduce((sum, item) => sum + sanitizeNumber(item.amount), 0);
+      const totalExpenses = totalRequiredExpenses + totalAdditionalExpenses;
+      const balance = totalIncome - totalExpenses;
+
+      document.getElementById('totalIncome').textContent = formatCurrency(totalIncome);
+      document.getElementById('summaryIncome').textContent = formatCurrency(totalIncome);
+      document.getElementById('summaryRequiredExpenses').textContent = formatCurrency(totalRequiredExpenses);
+      document.getElementById('summaryAdditionalExpenses').textContent = formatCurrency(totalAdditionalExpenses);
+      document.getElementById('summaryTotalExpenses').textContent = formatCurrency(totalExpenses);
+      document.getElementById('summaryBalance').textContent =
+        (balance < 0 ? '−' : '') + formatCurrency(Math.abs(balance));
+
+      const statusBox = document.getElementById('budgetStatus');
+      if (balance >= 0) {
+        statusBox.className = 'status-box status-success';
+        statusBox.textContent = 'Бюджет в норме';
+      } else {
+        statusBox.className = 'status-box status-warning';
+        statusBox.textContent = 'Внимание: расходов больше, чем доходов';
+      }
+    }
+
+    function formatInputMoney(value) {
+      const num = sanitizeNumber(value);
+      return num === 0 ? '' : String(Math.round(num));
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function bindIncomeEvents() {
+      const map = [
+        ['incomeWife', 'wife'],
+        ['incomeHusband', 'husband'],
+        ['incomeAdditional', 'additional']
+      ];
+
+      map.forEach(([id, key]) => {
+        const input = document.getElementById(id);
+        input.value = formatInputMoney(state.incomes[key]);
+
+        input.addEventListener('input', () => {
+          state.incomes[key] = sanitizeNumber(input.value);
+          saveData(state);
+          calculateBudget();
+        });
+
+        input.addEventListener('blur', () => {
+          input.value = formatInputMoney(state.incomes[key]);
+        });
+      });
+    }
+
+    function bindRequiredGroupEvents(container, type) {
+      container.querySelectorAll('.dynamic-item').forEach((itemElement) => {
+        const itemId = itemElement.dataset.id;
+        const nameInput = itemElement.querySelector('.required-name');
+        const amountInput = itemElement.querySelector('.required-amount');
+        const dayInput = itemElement.querySelector('.required-day');
+        const removeBtn = itemElement.querySelector('.remove-required-btn');
+        const togglePaidBtn = itemElement.querySelector('.toggle-paid-btn');
+
+        nameInput.addEventListener('input', () => {
+          const item = findRequiredItem(type, itemId);
+          if (!item) return;
+          item.name = sanitizeText(nameInput.value);
+          saveData(state);
+          calculateBudget();
+        });
+
+        amountInput.addEventListener('input', () => {
+          const item = findRequiredItem(type, itemId);
+          if (!item) return;
+          item.amount = sanitizeNumber(amountInput.value);
+          saveData(state);
+          calculateBudget();
+        });
+
+        amountInput.addEventListener('blur', () => {
+          const item = findRequiredItem(type, itemId);
+          if (!item) return;
+          amountInput.value = formatInputMoney(item.amount);
+        });
+
+        dayInput.addEventListener('input', () => {
+          dayInput.value = dayInput.value.replace(/[^\d]/g, '').slice(0, 2);
+          updateRequiredItemDay(type, itemId, dayInput.value, itemElement);
+        });
+
+        dayInput.addEventListener('blur', () => {
+          const item = findRequiredItem(type, itemId);
+          if (!item) return;
+          dayInput.value = String(item.dueDay);
+          updateRequiredVisual(itemElement, item);
+        });
+
+        togglePaidBtn.addEventListener('click', () => {
+          const item = findRequiredItem(type, itemId);
+          if (!item) return;
+
+          if (isPaidThisMonth(item)) {
+            item.paidForMonth = '';
+          } else {
+            item.paidForMonth = getCurrentMonthKey();
+          }
+
+          saveData(state);
+          updateRequiredVisual(itemElement, item);
+          updatePaidButton(togglePaidBtn, item);
+          calculateBudget();
+        });
+
+        if (removeBtn) {
+          removeBtn.addEventListener('click', () => {
+            state.requiredExpenses[type] = state.requiredExpenses[type].filter((item) => item.id !== itemId);
+            saveData(state);
+            renderRequiredExpenses();
+            calculateBudget();
+          });
+        }
+      });
+    }
+
+    function bindAdditionalEvents(container) {
+      container.querySelectorAll('.dynamic-item').forEach((itemElement) => {
+        const itemId = itemElement.dataset.id;
+        const nameInput = itemElement.querySelector('.additional-name');
+        const amountInput = itemElement.querySelector('.additional-amount');
+        const removeBtn = itemElement.querySelector('.remove-additional-btn');
+
+        nameInput.addEventListener('input', () => {
+          const item = state.additionalExpenses.find((entry) => entry.id === itemId);
+          if (!item) return;
+          item.name = sanitizeText(nameInput.value);
+          saveData(state);
+          calculateBudget();
+        });
+
+        amountInput.addEventListener('input', () => {
+          const item = state.additionalExpenses.find((entry) => entry.id === itemId);
+          if (!item) return;
+          item.amount = sanitizeNumber(amountInput.value);
+          saveData(state);
+          calculateBudget();
+        });
+
+        amountInput.addEventListener('blur', () => {
+          const item = state.additionalExpenses.find((entry) => entry.id === itemId);
+          if (!item) return;
+          amountInput.value = formatInputMoney(item.amount);
+        });
+
+        removeBtn.addEventListener('click', () => {
+          state.additionalExpenses = state.additionalExpenses.filter((entry) => entry.id !== itemId);
+          saveData(state);
+          renderAdditionalExpenses();
+          calculateBudget();
+        });
+      });
+    }
+
+    function findRequiredItem(type, itemId) {
+      const list = state.requiredExpenses[type] || [];
+      return list.find((item) => item.id === itemId) || null;
+    }
+
+    function updateRequiredItemDay(type, itemId, rawValue, itemElement) {
+      const item = findRequiredItem(type, itemId);
+      if (!item) return;
+
+      const digits = String(rawValue || '').replace(/[^\d]/g, '');
+      if (!digits) {
+        item.dueDay = 1;
+      } else {
+        let parsed = parseInt(digits, 10);
+        if (parsed < 1) parsed = 1;
+        if (parsed > 31) parsed = 31;
+        item.dueDay = parsed;
+      }
+
+      updateRequiredVisual(itemElement, item);
+      saveData(state);
+      calculateBudget();
+    }
+
+    function updatePaidButton(button, item) {
+      const paid = isPaidThisMonth(item);
+      button.className = 'btn-paid toggle-paid-btn' + (paid ? ' is-paid' : '');
+      button.textContent = paid ? 'Оплачено ✓' : 'Отметить оплачено';
+    }
+
+    function updateRequiredVisual(itemElement, item) {
+      const status = getPaymentStatus(item);
+      const statusBox = itemElement.querySelector('.payment-status');
+      const paid = isPaidThisMonth(item);
+
+      itemElement.classList.toggle('critical', status.type === 'critical');
+      itemElement.classList.toggle('paid', paid);
+
+      statusBox.className = 'payment-status ' + status.type;
+      statusBox.textContent = status.text;
+    }
+
+    function addUtilityPayment() {
+      state.requiredExpenses.utilities.push({
+        id: createId('utility'),
+        name: '',
+        amount: 0,
+        dueDay: 10,
+        paidForMonth: ''
+      });
+      saveData(state);
+      renderRequiredExpenses();
+      calculateBudget();
+    }
+
+    function addCreditPayment() {
+      state.requiredExpenses.credits.push({
+        id: createId('credit'),
+        name: '',
+        amount: 0,
+        dueDay: 10,
+        paidForMonth: ''
+      });
+      saveData(state);
+      renderRequiredExpenses();
+      calculateBudget();
+    }
+
+    function addAdditionalCategory() {
+      state.additionalExpenses.push({
+        id: createId('additional'),
+        name: '',
+        amount: 0
+      });
+      saveData(state);
+      renderAdditionalExpenses();
+      calculateBudget();
+    }
+
+    function resetAll() {
+      const confirmed = confirm('Вы уверены, что хотите сбросить все данные?');
+      if (!confirmed) return;
+
+      localStorage.removeItem(STORAGE_KEY);
+      state = cloneData(defaultData);
+
+      document.getElementById('incomeWife').value = '';
+      document.getElementById('incomeHusband').value = '';
+      document.getElementById('incomeAdditional').value = '';
+
+      renderRequiredExpenses();
+      renderAdditionalExpenses();
+      saveData(state);
+      calculateBudget();
+    }
+
+    function initApp() {
+      state = getData();
+
+      bindIncomeEvents();
+      renderRequiredExpenses();
+      renderAdditionalExpenses();
+      calculateBudget();
+
+      document.getElementById('addUtilityBtn').addEventListener('click', addUtilityPayment);
+      document.getElementById('addCreditBtn').addEventListener('click', addCreditPayment);
+      document.getElementById('addCategoryBtn').addEventListener('click', addAdditionalCategory);
+      document.getElementById('resetBtn').addEventListener('click', resetAll);
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

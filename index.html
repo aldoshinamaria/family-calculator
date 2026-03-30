@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Семейный калькулятор бюджета</title>
+    <meta
+      name="description"
+      content="Семейный калькулятор бюджета: доходы, обязательные платежи, категории расходов и итоговый баланс. Данные сохраняются в браузере."
+    />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="topbar__inner">
+          <div class="brand">
+            <div class="brand__logo" aria-hidden="true">₽</div>
+            <div class="brand__text">
+              <div class="brand__title">Семейный калькулятор</div>
+              <div class="brand__subtitle">Бюджет без таблиц и хаоса</div>
+            </div>
+          </div>
+          <nav class="topbar__actions" aria-label="Навигация">
+            <button id="navToLanding" class="btn btn-ghost" type="button">Лендинг</button>
+            <button id="navToApp" class="btn btn-primary" type="button">Открыть калькулятор</button>
+          </nav>
+        </div>
+      </header>
+
+      <main>
+        <section id="landing" class="landing" aria-label="Приветственный экран">
+          <div class="container">
+            <div class="hero">
+              <div class="hero__content">
+                <h1 class="hero__title">Планируйте семейный бюджет за 2 минуты</h1>
+                <p class="hero__lead">
+                  Введите доходы, добавьте обязательные платежи и категории расходов — калькулятор покажет итоговый баланс.
+                  Всё сохраняется на вашем устройстве.
+                </p>
+                <div class="hero__cta">
+                  <button id="ctaOpenApp" class="btn btn-primary btn-lg" type="button">Начать расчёт</button>
+                  <button id="ctaDemoFill" class="btn btn-secondary btn-lg" type="button">Заполнить пример</button>
+                </div>
+                <div class="hero__note">
+                  <span class="pill">Без регистрации</span>
+                  <span class="pill">Сохранение в браузере</span>
+                  <span class="pill">Русский формат ₽</span>
+                </div>
+              </div>
+
+              <div class="hero__card" role="presentation">
+                <div class="mini-card">
+                  <div class="mini-card__title">Быстрый обзор</div>
+                  <div class="mini-card__grid">
+                    <div class="mini-kpi">
+                      <div class="mini-kpi__label">Доход</div>
+                      <div class="mini-kpi__value">120 000 ₽</div>
+                    </div>
+                    <div class="mini-kpi">
+                      <div class="mini-kpi__label">Расходы</div>
+                      <div class="mini-kpi__value">78 450 ₽</div>
+                    </div>
+                    <div class="mini-kpi mini-kpi--accent">
+                      <div class="mini-kpi__label">Остаток</div>
+                      <div class="mini-kpi__value">41 550 ₽</div>
+                    </div>
+                  </div>
+                  <div class="mini-card__hint">Это пример. Нажмите «Заполнить пример», чтобы увидеть рабочие поля.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="features">
+              <div class="feature">
+                <div class="feature__title">Обязательные платежи</div>
+                <div class="feature__text">Ипотека, коммуналка, кредиты — с датой оплаты и отметкой «оплачено» на месяц.</div>
+              </div>
+              <div class="feature">
+                <div class="feature__title">Категории расходов</div>
+                <div class="feature__text">Добавляйте любые категории: продукты, здоровье, отдых — и держите баланс под контролем.</div>
+              </div>
+              <div class="feature">
+                <div class="feature__title">Итоги на одном экране</div>
+                <div class="feature__text">Доход, расходы и остаток считаются автоматически, без Excel и ручных формул.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="app" class="app" aria-label="Калькулятор">
+          <div class="container">
+            <header class="app-header">
+              <h2 class="app-title">Калькулятор семейного бюджета</h2>
+              <p class="app-subtitle">Расчёт доходов, обязательных и дополнительных расходов</p>
+            </header>
+
+            <div class="grid">
+              <section class="card">
+                <h3 class="card-title">Доходы</h3>
+                <div class="fields-grid two-cols">
+                  <div class="field">
+                    <label for="incomeWife">Доход жены</label>
+                    <input id="incomeWife" type="text" inputmode="decimal" placeholder="Введите сумму" />
+                  </div>
+                  <div class="field">
+                    <label for="incomeHusband">Доход мужа</label>
+                    <input id="incomeHusband" type="text" inputmode="decimal" placeholder="Введите сумму" />
+                  </div>
+                  <div class="field">
+                    <label for="incomeAdditional">Дополнительный доход</label>
+                    <input id="incomeAdditional" type="text" inputmode="decimal" placeholder="Введите сумму" />
+                  </div>
+                  <div class="field">
+                    <label>Общий доход</label>
+                    <div class="readonly-box" id="totalIncome">0 ₽</div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="card">
+                <h3 class="card-title">Обязательные расходы</h3>
+
+                <div class="hint-box">
+                  Ипотека добавлена по умолчанию: <strong>20 650 ₽</strong>, оплачивать <strong>до 15 числа</strong> каждого месяца.
+                  Кнопка <strong>«Оплачено»</strong> отмечает платёж как выполненный до следующего месяца.
+                </div>
+
+                <h4 class="section-subtitle">Ипотека</h4>
+                <div id="mortgageList" class="dynamic-list"></div>
+
+                <div class="block-gap">
+                  <h4 class="section-subtitle">Коммунальные услуги</h4>
+                  <div id="utilitiesList" class="dynamic-list"></div>
+                  <div class="btn-row">
+                    <button id="addUtilityBtn" class="btn btn-primary" type="button">Добавить коммунальный платёж</button>
+                  </div>
+                </div>
+
+                <div class="block-gap">
+                  <h4 class="section-subtitle">Кредиты</h4>
+                  <div id="creditsList" class="dynamic-list"></div>
+                  <div class="btn-row">
+                    <button id="addCreditBtn" class="btn btn-primary" type="button">Добавить кредит</button>
+                  </div>
+                </div>
+              </section>
+
+              <section class="card">
+                <h3 class="card-title">Дополнительные расходы</h3>
+                <div id="additionalExpensesList" class="dynamic-list"></div>
+                <div class="btn-row">
+                  <button id="addCategoryBtn" class="btn btn-primary" type="button">Добавить категорию</button>
+                </div>
+              </section>
+
+              <section class="card">
+                <h3 class="card-title">Итоги</h3>
+                <div class="summary-list">
+                  <div class="summary-item">
+                    <strong>Общий доход</strong>
+                    <span id="summaryIncome">0 ₽</span>
+                  </div>
+                  <div class="summary-item">
+                    <strong>Обязательные расходы</strong>
+                    <span id="summaryRequiredExpenses">0 ₽</span>
+                  </div>
+                  <div class="summary-item">
+                    <strong>Дополнительные расходы</strong>
+                    <span id="summaryAdditionalExpenses">0 ₽</span>
+                  </div>
+                  <div class="summary-item">
+                    <strong>Общие расходы</strong>
+                    <span id="summaryTotalExpenses">0 ₽</span>
+                  </div>
+                  <div class="summary-item highlight">
+                    <strong>Остаток</strong>
+                    <span id="summaryBalance">0 ₽</span>
+                  </div>
+                </div>
+
+                <div id="budgetStatus" class="status-box status-success">Бюджет в норме</div>
+
+                <div class="footer-actions">
+                  <button id="resetBtn" class="btn btn-secondary" type="button">Сбросить всё</button>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <div class="container footer__inner">
+          <div class="footer__left">© <span id="year"></span> Семейный калькулятор</div>
+          <div class="footer__right">
+            <button id="clearStorageBtn" class="btn btn-ghost" type="button" title="Удалить сохранённые данные на этом устройстве">
+              Очистить сохранение
+            </button>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
+
